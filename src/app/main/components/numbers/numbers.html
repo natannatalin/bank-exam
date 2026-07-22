@@ -1,0 +1,130 @@
+<div class="container my-1">
+  
+  <!-- MAIN CALCULATOR CONTROL CARD PANEL -->
+  <mat-card class="p-4 shadow-sm mb-4">
+    <mat-card-header class="mb-3">
+      <mat-card-title class="h3 text-primary fw-bold">Numeric Operations</mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div class="row g-3 align-items-center">
+        
+        <!-- Operand Input Value 1 -->
+        <div class="col-12 col-md-4">
+          <mat-form-field appearance="fill" class="w-100">
+            <mat-label>Input First Number</mat-label>
+            <input matInput type="number" [ngModel]="val1()" (ngModelChange)="val1.set($event)" placeholder="e.g. 10.5">
+          </mat-form-field>
+        </div>
+
+        <!-- Operations Select Drop-down Menu Area -->
+        <div class="col-12 col-md-3">
+          <mat-form-field appearance="fill" class="w-100">
+            <mat-label>Operation Rules</mat-label>
+            <mat-select [ngModel]="selectedOperation()" (ngModelChange)="selectedOperation.set($event)">
+              @for (op of availableOperations(); track op) {
+                <mat-option [value]="op">{{ op }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <!-- Operand Input Value 2 -->
+        <div class="col-12 col-md-4">
+          <mat-form-field appearance="fill" class="w-100">
+            <mat-label>Input Second Number</mat-label>
+            <input matInput type="number" [ngModel]="val2()" (ngModelChange)="val2.set($event)" placeholder="e.g. 5.25">
+          </mat-form-field>
+        </div>
+
+        <!-- Trigger Action Button -->
+        <div class="col-12 col-md-3">
+          <button mat-raised-button color="primary" class="w-100 py-3 fw-bold" 
+                  [disabled]="!selectedOperation() || val1() === '' || val2() === ''" 
+                  (click)="onCalculate()">
+            CALCULATE
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Dynamic Error Warning Banner -->
+      @if (errorMessage()) {
+        <div class="alert alert-danger mt-3 mb-0 border-0 shadow-sm" role="alert">
+          ⚠️ Error: {{ errorMessage() }}
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  <!-- RESULTS AND MONTHLY METRICS HISTORY LOG ANALYTICS SECTION -->
+  @if (resultData(); as data) {
+    <div class="row g-4" animate.enter="slide-in" animate.leave="slide-out">
+      
+      <!-- 1. TOP SECTION: Calculation Output Text Area Dashboard Panel Box (Full Width) -->
+      <div class="col-12">
+        <mat-card class="p-4 border-0 shadow-sm bg-light">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="m-0 text-secondary fw-bold">Calculation Output</h4>
+            <!-- Monthly Execution Volume Metrics Tracking Label Tag Element -->
+            <span class="badge bg-success px-3 py-2 fs-6 rounded-pill shadow-sm">
+              Runs this Month: {{ data.MonthlyCountSameKind }}
+            </span>
+          </div>
+          
+          <mat-form-field appearance="outline" class="w-100 mt-2">
+            <mat-label>Result Stream Text-Area</mat-label>
+            <textarea matInput rows="4" readonly class="fw-mono text-dark bg-white font-monospace p-2 fs-5"
+                      title="Calculation Result Output Area"
+                      aria-label="Calculation Result Output Area"
+                      placeholder="No calculation result logged yet"
+                      [value]="data.CurrentHistory.Result"></textarea>
+          </mat-form-field>
+        </mat-card>
+      </div>
+
+      <!-- 2. BOTTOM SECTION: Last 3 Audits Log Context Tracking Table (Full Width Stacked) -->
+      <div class="col-12">
+        <mat-card class="p-4 border-0 shadow-sm">
+          <h4 class="text-dark fw-bold mb-3 d-flex align-items-center">
+            <span class="p-2 bg-primary-subtle rounded text-primary me-2 d-inline-block small fs-6">3</span>
+            Last Actions of This Operational Profile
+          </h4>
+          
+          <div class="table-responsive border rounded">
+            <table mat-table [dataSource]="data.Last3Histories" class="w-100 m-0">
+
+              <!-- Input Value 1 Table Mapping Column -->
+              <ng-container matColumnDef="Value1">
+                <th mat-header-cell *matHeaderCellDef class="fw-bold bg-light">Value 1</th>
+                <td mat-cell *matCellDef="let element">{{ element.Value1 }}</td>
+              </ng-container>
+
+              <!-- Input Value 2 Table Mapping Column -->
+              <ng-container matColumnDef="Value2">
+                <th mat-header-cell *matHeaderCellDef class="fw-bold bg-light">Value 2</th>
+                <td mat-cell *matCellDef="let element">{{ element.Value2 }}</td>
+              </ng-container>
+
+              <!-- Calculation Result Outcome Table Mapping Column -->
+              <ng-container matColumnDef="Result">
+                <th mat-header-cell *matHeaderCellDef class="fw-bold bg-light text-primary">Result Outcome</th>
+                <td mat-cell *matCellDef="let element" class="font-monospace fw-bold text-success">{{ element.Result }}</td>
+              </ng-container>
+
+              <!-- Generated Date/Time Stamp Table Mapping Column -->
+              <ng-container matColumnDef="CreatedAt">
+                <th mat-header-cell *matHeaderCellDef class="fw-bold bg-light">Timestamp</th>
+                <td mat-cell *matCellDef="let element" class="small text-muted">{{ element.CreatedAt | date:'shortTime' }}</td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+            </table>
+          </div>
+        </mat-card>
+      </div>
+
+    </div>
+  }
+</div>

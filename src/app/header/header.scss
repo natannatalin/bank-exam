@@ -1,0 +1,19 @@
+mat-toolbar.header {
+   min-width: 100%;
+   background-color: #fff;
+}
+
+mat-nav-list.list-horizontal {
+   display: flex;
+   padding: 0;
+
+   .mdc-list-item {
+      display: inline-block;
+      height: auto;
+      width: auto;
+
+      a {
+         text-decoration: none;
+      }
+   }
+}
